@@ -19,12 +19,12 @@ const router = Router();
 
 router.use(authenticate);
 
-router.get('/active', requireRole(['MARKETING_HEAD', 'ADMIN']), getActiveLead);
-router.get('/queue', requireRole(['MARKETING_HEAD', 'ADMIN']), getLeadQueue);
-router.get('/completed', requireRole(['MARKETING_HEAD', 'ADMIN']), getCompletedLeads);
+router.get('/active', requireRole(['MARKETING_HEAD', 'ADMIN', 'EMPLOYEE']), getActiveLead);
+router.get('/queue', requireRole(['MARKETING_HEAD', 'ADMIN', 'EMPLOYEE']), getLeadQueue);
+router.get('/completed', requireRole(['MARKETING_HEAD', 'ADMIN', 'EMPLOYEE']), getCompletedLeads);
 
-router.post('/:id/call-made', requireRole(['MARKETING_HEAD', 'ADMIN']), markCallMade);
-router.post('/:id/response', requireRole(['MARKETING_HEAD', 'ADMIN']), submitResponse);
+router.post('/:id/call-made', requireRole(['MARKETING_HEAD', 'ADMIN', 'EMPLOYEE']), markCallMade);
+router.post('/:id/response', requireRole(['MARKETING_HEAD', 'ADMIN', 'EMPLOYEE']), submitResponse);
 
 router.post('/import/preview', requireRole(['ADMIN', 'MARKETING_HEAD']), upload.single('file'), previewImport);
 router.post('/import/confirm', requireRole(['ADMIN', 'MARKETING_HEAD']), confirmImport);

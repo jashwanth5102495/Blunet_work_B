@@ -164,8 +164,12 @@ export const getTeamSummary = async (req: Request, res: Response, next: NextFunc
 
     const members = await db.user.findMany({
       where: {
-        role: 'MARKETING_HEAD',
         organization: targetOrg,
+        OR: [
+          { role: 'MARKETING_HEAD' },
+          { designation: { contains: 'Marketing' } },
+          { department: { code: 'MKT' } },
+        ],
       },
       select: {
         id: true,
@@ -482,8 +486,12 @@ export const getTeamPerformanceOverview = async (req: Request, res: Response, ne
 
     const members = await db.user.findMany({
       where: {
-        role: 'MARKETING_HEAD',
         organization: targetOrg,
+        OR: [
+          { role: 'MARKETING_HEAD' },
+          { designation: { contains: 'Marketing' } },
+          { department: { code: 'MKT' } },
+        ],
       },
       select: {
         id: true,

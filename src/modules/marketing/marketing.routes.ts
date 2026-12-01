@@ -16,9 +16,9 @@ const router = Router();
 
 router.use(authenticate);
 
-router.get('/targets', requireRole(['MARKETING_HEAD', 'ADMIN', 'FOUNDER']), getTarget);
+router.get('/targets', requireRole(['MARKETING_HEAD', 'ADMIN', 'FOUNDER', 'EMPLOYEE']), getTarget);
 router.post('/targets', requireRole(['ADMIN']), setTarget);
-router.get('/analytics', requireRole(['MARKETING_HEAD', 'ADMIN', 'FOUNDER']), getAnalytics);
+router.get('/analytics', requireRole(['MARKETING_HEAD', 'ADMIN', 'FOUNDER', 'EMPLOYEE']), getAnalytics);
 
 router.get('/team', requireRole(['ADMIN', 'MARKETING_HEAD', 'FOUNDER']), getTeamSummary);
 router.get('/team/performance', requireRole(['ADMIN', 'MARKETING_HEAD', 'FOUNDER']), getTeamPerformanceOverview);
