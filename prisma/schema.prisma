@@ -30,6 +30,9 @@ model User {
   organization    String            @default("BLUNET") // BLUNET, ANVI
   joiningDate     DateTime          @default(now())
   isActive        Boolean           @default(true)
+  shift           String?           // SHIFT_1 (9:00 AM - 2:00 PM), SHIFT_2 (2:00 PM - 7:00 PM)
+  internshipDomain String?          // e.g. Data Science, AI / Machine Learning, Cyber Security, DevOps
+  onboardingCompleted Boolean       @default(false)
   
   assignedTasks   Task[]            @relation("AssignedTo")
   createdTasks    Task[]            @relation("AssignedBy")

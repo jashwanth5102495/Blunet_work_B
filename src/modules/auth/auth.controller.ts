@@ -175,6 +175,9 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
           organization: user.organization,
           department: user.department ? user.department.name : null,
           joiningDate: user.employeeId?.toUpperCase() === 'EMP1022' || user.email?.toLowerCase() === 'punith@blunet.com' ? new Date('2026-09-21') : user.joiningDate,
+          shift: user.shift ?? null,
+          internshipDomain: user.internshipDomain ?? null,
+          onboardingCompleted: Boolean(user.onboardingCompleted),
         },
       },
       message: 'Logged in successfully.',
@@ -203,6 +206,9 @@ export const getMe = async (req: Request, res: Response, next: NextFunction): Pr
         organization: true,
         joiningDate: true,
         isActive: true,
+        shift: true,
+        internshipDomain: true,
+        onboardingCompleted: true,
         department: { select: { id: true, name: true, code: true } },
       },
     });
@@ -219,6 +225,68 @@ export const getMe = async (req: Request, res: Response, next: NextFunction): Pr
     res.status(200).json({
       success: true,
       data: sanitizedUser,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const completeOnboarding = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    if (!req.user) {
+      throw new AppError('Unauthenticated', 401, 'UNAUTHORIZED');
+    }
+
+    const { shift, internshipDomain } = req.body;
+    const validShifts = ['SHIFT_1', 'SHIFT_2'];
+
+    if (!shift || !validShifts.includes(String(shift))) {
+      throw new AppError('Please select a valid shift (Shift 1: 9:00 AM - 2:00 PM or Shift 2: 2:00 PM - 7:00 PM).', 400, 'INVALID_SHIFT');
+    }
+
+    const trimmedDomain = typeof internshipDomain === 'string' ? internshipDomain.trim() : '';
+    if (trimmedDomain.length < 2 || trimmedDomain.length > 100) {
+      throw new AppError('Please enter a valid internship domain (2 to 100 characters).', 400, 'INVALID_DOMAIN');
+    }
+
+    const updatedUser = await db.user.update({
+      where: { id: req.user.userId },
+      data: {
+        shift: String(shift),
+        internshipDomain: trimmedDomain,
+        onboardingCompleted: true,
+      },
+      select: {
+        id: true,
+        employeeId: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        designation: true,
+        organization: true,
+        joiningDate: true,
+        isActive: true,
+        shift: true,
+        internshipDomain: true,
+        onboardingCompleted: true,
+        department: { select: { id: true, name: true, code: true } },
+      },
+    });
+
+    await logAudit(
+      req.user.userId,
+      'CO_INTERN_ONBOARDING_COMPLETED',
+      'User',
+      req.user.userId,
+      { shift: updatedUser.shift, internshipDomain: updatedUser.internshipDomain },
+      req.ip
+    );
+
+    res.status(200).json({
+      success: true,
+      data: updatedUser,
+      message: 'Onboarding configuration saved successfully.',
     });
   } catch (err) {
     next(err);

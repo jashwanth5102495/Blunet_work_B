@@ -39,6 +39,9 @@ export const getEmployees = async (req: Request, res: Response, next: NextFuncti
         organization: true,
         isActive: true,
         joiningDate: true,
+        shift: true,
+        internshipDomain: true,
+        onboardingCompleted: true,
         department: { select: { id: true, name: true, code: true } },
         assignedTasks: {
           select: { id: true, status: true },
@@ -60,18 +63,10 @@ export const getEmployees = async (req: Request, res: Response, next: NextFuncti
       const { assignedTasks, ...rest } = emp;
 
       const isPunith = emp.employeeId?.toUpperCase() === 'EMP1022' || emp.email?.toLowerCase() === 'punith@blunet.com';
-      const isCoInternSpecific =
-        emp.employeeId?.toUpperCase() === 'CO-IN00426' ||
-        emp.employeeId?.toUpperCase() === 'CO-IN00427' ||
-        emp.employeeId?.toUpperCase().startsWith('CO-IN');
 
       return {
         ...rest,
-        joiningDate: isPunith
-          ? new Date('2026-09-21')
-          : isCoInternSpecific
-          ? new Date('2026-10-05')
-          : emp.joiningDate,
+        joiningDate: isPunith ? new Date('2026-09-21') : emp.joiningDate,
         taskStats: {
           total,
           completed,
@@ -92,7 +87,7 @@ export const getEmployees = async (req: Request, res: Response, next: NextFuncti
 
 export const createEmployee = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { name, email, phone, role, designation, departmentId, temporaryPassword, organization } = req.body;
+    const { name, email, phone, role, designation, departmentId, temporaryPassword, organization, joiningDate } = req.body;
 
     if (!name || !email || !role || !designation || !temporaryPassword) {
       throw new AppError('Name, email, role, designation, and temporary password are required.', 400, 'MISSING_FIELDS');
@@ -131,6 +126,7 @@ export const createEmployee = async (req: Request, res: Response, next: NextFunc
         departmentId: departmentId || null,
         organization: targetOrg,
         passwordHash,
+        joiningDate: joiningDate ? new Date(joiningDate) : new Date(),
       },
       select: {
         id: true,
@@ -196,7 +192,7 @@ export const createCoIntern = async (req: Request, res: Response, next: NextFunc
     const employeeId = await getNextCoInternId();
     const passwordHash = await hashPassword(temporaryPassword);
     const targetOrg = organization ? String(organization).toUpperCase() : 'BLUNET';
-    const parsedJoiningDate = joiningDate ? new Date(joiningDate) : new Date('2026-10-05');
+    const parsedJoiningDate = joiningDate ? new Date(joiningDate) : new Date();
 
     const coIntern = await db.user.create({
       data: {
